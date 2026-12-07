@@ -38,6 +38,10 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
+      - name: Fix Asset Catalog compatibility
+        run: |
+          find App/Resources/Assets.xcassets -name "Contents.json" -exec sed -i '' 's/"appearances" : \[[^]]*\],//g' {} + || true
+
       - name: Build unsigned app
         run: |
           xcodebuild -project Bifold.xcodeproj \
@@ -45,6 +49,7 @@ jobs:
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build \
+            ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS=NO \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_IDENTITY=""

@@ -5,7 +5,7 @@ name: Bifold
 options:
   bundleIdPrefix: com.example
   deploymentTarget:
-    iOS: "16.0"
+    iOS: "16.3"
   createIntermediateGroups: true
   developmentLanguage: zh-Hans
 

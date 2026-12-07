@@ -22,6 +22,8 @@ jobs:
 
       - name: Build iOS core
         run: ./scripts/build-core-ios.sh
+        env:
+          CORE_CFLAGS: "-D_LIBCPP_DISABLE_AVAILABILITY"
 
       - name: Generate Xcode project
         run: xcodegen generate

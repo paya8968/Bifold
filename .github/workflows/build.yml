@@ -7,13 +7,6 @@ jobs:
   build:
     runs-on: macos-15-intel
     steps:
-      - name: Select compatible Xcode
-        run: |
-          if [ -d "/Applications/Xcode_16.2.app" ]; then
-            sudo xcode-select -s /Applications/Xcode_16.2.app
-          fi
-          xcodebuild -version
-
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
@@ -33,23 +26,18 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Fix Asset Catalog compatibility
-        run: |
-          find . -name "Contents.json" -exec sed -i '' 's/"appearances" : \[[^]]*\],//g' {} + || true
-
       - name: Build unsigned app
         run: |
-          set -o pipefail
           xcodebuild -project Bifold.xcodeproj \
             -scheme Bifold \
             -configuration Release \
-            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build \
             CODE_SIGN_IDENTITY="-" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=YES \
             AD_HOC_CODE_SIGNING_ALLOWED=YES \
-            DEVELOPMENT_TEAM="" | tee xcodebuild.log || (grep -E "error:|undefined symbol|ld:" xcodebuild.log | tail -n 30 && exit 1)
+            DEVELOPMENT_TEAM=""
 
       - name: Package IPA
         run: |
